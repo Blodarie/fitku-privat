@@ -781,7 +781,7 @@ st.textContent="#sdOk{margin-top:10px}";
 document.head.appendChild(st);
 var b=document.createElement("button");
 b.className="ib2";b.id="sdDl";b.type="button";b.setAttribute("aria-label","Unduh gambar");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>';
-document.getElementById("sdact").appendChild(b);
+var bar=document.getElementById("sdact");bar.insertBefore(b,bar.firstChild);
 function read(){
 var m={t:document.getElementById("sdt").textContent,d:document.getElementById("sdd").textContent,kv:[],ex:[]};
 document.querySelectorAll("#sdb .rline").forEach(function(r){m.kv.push([r.children[0].textContent,r.children[1].textContent])});
