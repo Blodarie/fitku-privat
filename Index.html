@@ -145,6 +145,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mdb{border:0;border-radius:8px;background:var(--card);color:var(--ink);font:600 16px var(--sans);padding:14px;cursor:pointer}
 .mdb[aria-pressed="true"]{background:var(--accent);color:#fff}
 .sd-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.wheel{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:150px;margin:6px 0 4px}
+.wheel::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:50px;transform:translateY(-50%);background:var(--card);border-radius:10px}
+.wcol{position:relative;width:84px;height:150px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:50px 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wcol::-webkit-scrollbar{display:none}
+.wi{height:50px;line-height:50px;text-align:center;font-size:28px;font-variant-numeric:tabular-nums;scroll-snap-align:center;color:var(--muted)}
+.wi.on{color:var(--ink);font-weight:600}
+.wsep{position:relative;width:12px;text-align:center;font-size:28px;color:var(--muted)}
+.wl{display:flex;justify-content:center;gap:24px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.wl span{width:84px;text-align:center}
 </style>
 </head>
 <body>
@@ -283,7 +292,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="sheet">
     <h2 id="est">Edit sesi</h2>
     <label class="dl">Tanggal<input id="e_d" type="date"></label>
-    <label class="dl">Total waktu<input id="e_t" type="text" inputmode="numeric" placeholder="mm:ss atau j:mm:ss" autocomplete="off"></label>
+    <div class="dl" style="margin-bottom:0">Total waktu</div>
+    <div class="wheel"><div class="wcol" id="w_h" aria-label="Jam"></div><span class="wsep">:</span><div class="wcol" id="w_m" aria-label="Menit"></div><span class="wsep">:</span><div class="wcol" id="w_s" aria-label="Detik"></div></div>
+    <div class="wl"><span>Jam</span><span>Menit</span><span>Detik</span></div>
     <div class="err" id="e_err" role="alert"></div>
     <button class="save" id="e_save">Simpan</button>
     <button class="close" id="e_cancel">Batal</button>
@@ -649,6 +660,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   $("lgNo").addEventListener("click",function(){$("lg").classList.remove("open")});
   $("lg").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
   function setMode(m){document.querySelectorAll(".mdb").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===m?"true":"false")})}
+  var WH=[["w_h",23],["w_m",59],["w_s",59]];
+  function idxW(c){return Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/50)))}
+  function markW(c){var k=idxW(c);for(var i=0;i<c.children.length;i++)c.children[i].classList.toggle("on",i===k)}
+  function setWheel(sec){
+    var v=[Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60];
+    setTimeout(function(){WH.forEach(function(w,i){var c=$(w[0]);c.scrollTop=Math.min(v[i],w[1])*50;markW(c)})},30);
+  }
+  function getWheel(){return idxW($("w_h"))*3600+idxW($("w_m"))*60+idxW($("w_s"))}
+  WH.forEach(function(w){
+    var c=$(w[0]),h="";
+    for(var i=0;i<=w[1];i++)h+='<div class="wi">'+String(i).padStart(2,"0")+'</div>';
+    c.innerHTML=h;
+    c.addEventListener("scroll",function(){markW(c)});
+  });
   function parseDur(t){
     var p=String(t).trim().split(":");
     if(p.length<2||p.length>3)return null;
@@ -659,16 +684,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   }
   $("sdEdit").addEventListener("click",function(){
     var x=S.s[curI];if(!x)return;
-    $("e_d").max=today();$("e_d").value=x.d;$("e_t").value=x.dur>0?fmtDur(x.dur):"";
-    $("e_err").textContent="";$("es").classList.add("open");
+    $("e_d").max=today();$("e_d").value=x.d;
+    $("e_err").textContent="";$("es").classList.add("open");setWheel(x.dur>0?x.dur:0);
   });
   $("e_cancel").addEventListener("click",function(){$("es").classList.remove("open")});
   $("es").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
   $("e_save").addEventListener("click",function(){
     var x=S.s[curI];if(!x)return;
-    var d=$("e_d").value,t=$("e_t").value.trim(),dur=t===""?0:parseDur(t);
+    var d=$("e_d").value,dur=getWheel();
     if(!d||d>today()){$("e_err").textContent="Tanggal tidak valid (maksimal hari ini).";return}
-    if(dur===null){$("e_err").textContent="Format waktu: mm:ss atau j:mm:ss.";return}
     x.d=d;x.dur=dur;
     if(x.t==="CARDIO"&&x.dist>0)x.pace=dur>0?Math.round(dur/x.dist):0;
     persist();$("es").classList.remove("open");render();openSess(curI);
