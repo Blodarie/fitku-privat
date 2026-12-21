@@ -158,6 +158,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ib2{flex:1;height:48px;border:0;border-radius:8px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ib2 svg{width:22px;height:22px}
 .ib2:active{background:var(--line)}
+.scrim.closing{animation:fadeOut .2s ease forwards}
+.scrim.closing .sheet{animation:sink .2s ease forwards}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes sink{to{transform:translateY(40px);opacity:0}}
+.menu{transform-origin:top right;animation:pop .16s ease-out}
+.menu.out{animation:popOut .15s ease forwards}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.scrim.closing,.scrim.closing .sheet,.menu,.menu.out{animation:none}}
+.quote{position:relative;margin-top:16px;padding:12px 46px 12px 14px;border-left:3px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0}
+.quote blockquote{font-size:16px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.quote blockquote::before{content:"\201C"}
+.quote blockquote::after{content:"\201D"}
+.quote cite{display:block;margin-top:6px;font-size:13px;color:var(--muted);font-style:normal}
+.qe{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.qe svg{width:16px;height:16px}
+.dl textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:500 17px var(--sans);padding:12px;width:100%;min-width:0;resize:none}
+textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+:root{--batik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='%23E9C9AE' stroke-opacity='.11' stroke-width='1.2'%3E%3Cellipse cx='24' cy='12' rx='7' ry='11'/%3E%3Cellipse cx='24' cy='36' rx='7' ry='11'/%3E%3Cellipse cx='12' cy='24' rx='11' ry='7'/%3E%3Cellipse cx='36' cy='24' rx='11' ry='7'/%3E%3Ccircle cx='24' cy='24' r='2.6'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='48' cy='0' r='2'/%3E%3Ccircle cx='0' cy='48' r='2'/%3E%3Ccircle cx='48' cy='48' r='2'/%3E%3C/svg%3E")}
+:root[data-theme="light"]{--batik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='%238A5A3C' stroke-opacity='.10' stroke-width='1.2'%3E%3Cellipse cx='24' cy='12' rx='7' ry='11'/%3E%3Cellipse cx='24' cy='36' rx='7' ry='11'/%3E%3Cellipse cx='12' cy='24' rx='11' ry='7'/%3E%3Cellipse cx='36' cy='24' rx='11' ry='7'/%3E%3Ccircle cx='24' cy='24' r='2.6'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='48' cy='0' r='2'/%3E%3Ccircle cx='0' cy='48' r='2'/%3E%3Ccircle cx='48' cy='48' r='2'/%3E%3C/svg%3E")}
+body{background-image:var(--batik);background-size:56px 56px;background-repeat:repeat}
+.sheet,.menu{background-image:var(--batik);background-size:56px 56px;background-repeat:repeat}
 </style>
 </head>
 <body>
@@ -202,6 +224,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </div>
     </div>
   </header>
+<section class="quote" id="quote" aria-label="Quote"><blockquote id="qT"></blockquote><cite id="qA"></cite><button class="qe" id="qEdit" type="button" aria-label="Edit quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></section>
   <main>
     <div class="label" id="when">Berat badan hari ini</div>
     <div class="hero">
@@ -317,6 +340,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
 </div>
 
+<div class="scrim" id="qs" role="dialog" aria-modal="true" aria-labelledby="qst">
+  <div class="sheet">
+    <h2 id="qst">Edit quote</h2>
+    <label class="dl">Quote<textarea id="q_t" rows="4" maxlength="240"></textarea></label>
+    <label class="dl">Penulis<input id="q_a" type="text" maxlength="40" autocomplete="off" placeholder="boleh dikosongkan"></label>
+    <div class="err" id="q_err" role="alert"></div>
+    <button class="save" id="q_save">Simpan</button>
+    <button class="close" id="q_cancel">Batal</button>
+  </div>
+</div>
+
 <div class="scrim" id="res" role="dialog" aria-modal="true" aria-labelledby="rt1">
   <div class="sheet">
     <h2 id="rt1">Kardio selesai</h2>
@@ -335,10 +369,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     LOWER:["Seated Leg Curl","Leg Extension","Goblet Squat","Smith Machine Calf Raise","Hip Adduction","Hip Abduction"]
   };
   function normP(p){p=p&&typeof p==="object"?p:{};var n=String(p.n||"").trim().slice(0,24),i=typeof p.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.img)?p.img:"";return{n:n,img:i}}
+  function normQ(q){
+    if(q&&typeof q==="object"&&typeof q.t==="string"&&q.t.trim())return{t:q.t.trim().slice(0,240),a:String(q.a||"").trim().slice(0,40)};
+    return{t:"Sedikit lebih baik dari kemarin.",a:"Fitku"};
+  }
   function norm(o){
     o=o||{};var c=(o.c&&typeof o.c==="object")?JSON.parse(JSON.stringify(o.c)):{};
     if(c.t&&!Array.isArray(c.items))c.items=[];
-    return{e:Array.isArray(o.e)?JSON.parse(JSON.stringify(o.e)):[],s:Array.isArray(o.s)?JSON.parse(JSON.stringify(o.s)):[],c:c,v:o.v==="work"?"work":"home",h:o.h===true,th:o.th==="light"?"light":"dark",p:normP(o.p)};
+    return{e:Array.isArray(o.e)?JSON.parse(JSON.stringify(o.e)):[],s:Array.isArray(o.s)?JSON.parse(JSON.stringify(o.s)):[],c:c,v:o.v==="work"?"work":"home",h:o.h===true,th:o.th==="light"?"light":"dark",p:normP(o.p),q:normQ(o.q)};
   }
   function readLocal(){
     try{
@@ -479,7 +517,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     var t=today();$("dt").max=t;$("dt").value=t;fillW();$("err").textContent="";setType(null);
     $("scrim").classList.add("open");setTimeout(function(){$("inp").focus()},50);
   }
-  function close(){$("scrim").classList.remove("open")}
+  function close(){closeS($("scrim"))}
   function go(){
     var v=parseFloat(String($("inp").value).replace(",","."));
     if(!isFinite(v)||v<20||v>400){$("err").textContent="Masukkan berat antara 20 dan 400 kg.";return}
@@ -519,7 +557,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     $("work").hidden=true;$("home").hidden=false;S.v="home";
     if(save!==false)persist();render();
   }
-  function applyView(){applyTheme();renderProfile();if(S.v==="work"&&S.c&&S.c.t&&S.c.d)showWork(false);else showHome(false)}
+  function applyView(){applyTheme();renderProfile();renderQuote();if(S.v==="work"&&S.c&&S.c.t&&S.c.d)showWork(false);else showHome(false)}
   function drawList(){
     var items=S.c.items||[],l=$("list");
     $("wTotal").textContent=Math.round(vol(items)).toLocaleString("id-ID");
@@ -568,9 +606,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   $("add").addEventListener("click",add);
   $("done").addEventListener("click",done);
   $("back").addEventListener("click",function(){showHome()});
-  $("rOk").addEventListener("click",function(){$("res").classList.remove("open")});
-  $("sdOk").addEventListener("click",function(){$("sd").classList.remove("open")});
-  $("sd").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+  $("rOk").addEventListener("click",function(){closeS($("res"))});
+  $("sdOk").addEventListener("click",function(){closeS($("sd"))});
+  $("sd").addEventListener("click",function(e){if(e.target===this)closeS(this)});
   $("tg").addEventListener("click",function(){S.h=!S.h;persist();applyToggle()});
   [["cd",2,2],["inp",3,1],["fk",3,2]].forEach(function(a){$(a[0]).addEventListener("input",function(){cleanDec(this,a[2],a[1])})});
   $("cd").addEventListener("change",function(){if(S.c&&S.c.t){S.c.dist=$("cd").value;persist()}});
@@ -618,7 +656,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     $("avM").innerHTML=p.img?'<img src="'+p.img+'" alt="">':'<span>'+esc(ini(nm))+'</span>';
     $("acc").innerHTML=p.img?'<span class="av sm"><img src="'+p.img+'" alt=""></span>':ICON_USER;
   }
-  function closeMenu(){$("menu").hidden=true;$("acc").setAttribute("aria-expanded","false")}
+  function closeMenu(){
+    var m=$("menu");if(m.hidden||m.classList.contains("out"))return;
+    $("acc").setAttribute("aria-expanded","false");
+    m.classList.add("out");
+    setTimeout(function(){m.hidden=true;m.classList.remove("out")},150);
+  }
   function avE(){$("avE").innerHTML=tmpImg?'<img src="'+tmpImg+'" alt="">':'<span>'+esc(ini($("pn").value))+'</span>'}
   function openProfile(){tmpImg=S.p.img||"";$("pn").value=S.p.n||(PROF&&PROF.name)||"";$("pb").max=today();$("pb").value=PROF&&PROF.birth?PROF.birth:"";$("perr").textContent="";avE();$("pf").classList.add("open")}
   function pickFile(f){
@@ -637,22 +680,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     r.readAsDataURL(f);
   }
   $("th").addEventListener("click",function(){S.th=S.th==="light"?"dark":"light";persist();applyTheme()});
-  $("acc").addEventListener("click",function(){var h=$("menu").hidden;$("menu").hidden=!h;this.setAttribute("aria-expanded",h?"true":"false")});
+  $("acc").addEventListener("click",function(){if($("menu").hidden){$("menu").hidden=false;this.setAttribute("aria-expanded","true")}else closeMenu()});
   document.addEventListener("click",function(e){if(!$("menu").hidden&&!(e.target.closest&&e.target.closest(".am")))closeMenu()});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();$("pf").classList.remove("open");$("lg").classList.remove("open")}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();closeS($("pf"));closeS($("lg"))}});
   $("edit").addEventListener("click",function(){closeMenu();openProfile()});
   $("lo").addEventListener("click",function(){closeMenu();$("lg").classList.add("open")});
   $("pick").addEventListener("click",function(){$("file").click()});
   $("file").addEventListener("change",function(){pickFile(this.files&&this.files[0]);this.value=""});
   $("rm").addEventListener("click",function(){tmpImg="";avE()});
   $("pn").addEventListener("input",function(){if(!tmpImg)avE()});
-  $("pCancel").addEventListener("click",function(){$("pf").classList.remove("open")});
+  $("pCancel").addEventListener("click",function(){closeS($("pf"))});
   $("pSave").addEventListener("click",function(){
     var n=$("pn").value.trim(),b=$("pb").value;
     if(!n){$("perr").textContent="Nama tidak boleh kosong.";return}
     if(!b||b>today()){$("perr").textContent="Tanggal lahir tidak valid.";return}
     S.p={n:n.slice(0,24),img:tmpImg};persist();
-    var fin=function(){renderProfile();$("pf").classList.remove("open")};
+    var fin=function(){renderProfile();closeS($("pf"))};
     if(PROF&&b!==PROF.birth){
       $("pSave").disabled=true;
       api({action:"profile",t:TOKEN,birth:b}).then(function(){PROF.birth=b;fin()}).catch(function(e){
@@ -660,9 +703,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       }).then(function(){$("pSave").disabled=false});
     }else fin();
   });
-  $("pf").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
-  $("lgNo").addEventListener("click",function(){$("lg").classList.remove("open")});
-  $("lg").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+  $("pf").addEventListener("click",function(e){if(e.target===this)closeS(this)});
+  $("lgNo").addEventListener("click",function(){closeS($("lg"))});
+  $("lg").addEventListener("click",function(e){if(e.target===this)closeS(this)});
   function setMode(m){document.querySelectorAll(".mdb").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===m?"true":"false")})}
   var WH=[["w_h",23],["w_m",59],["w_s",59]];
   function idxW(c){return Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/50)))}
@@ -691,23 +734,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     $("e_d").max=today();$("e_d").value=x.d;
     $("e_err").textContent="";$("es").classList.add("open");setWheel(x.dur>0?x.dur:0);
   });
-  $("e_cancel").addEventListener("click",function(){$("es").classList.remove("open")});
-  $("es").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+  $("e_cancel").addEventListener("click",function(){closeS($("es"))});
+  $("es").addEventListener("click",function(e){if(e.target===this)closeS(this)});
   $("e_save").addEventListener("click",function(){
     var x=S.s[curI];if(!x)return;
     var d=$("e_d").value,dur=getWheel();
     if(!d||d>today()){$("e_err").textContent="Tanggal tidak valid (maksimal hari ini).";return}
     x.d=d;x.dur=dur;
     if(x.t==="CARDIO"&&x.dist>0)x.pace=dur>0?Math.round(dur/x.dist):0;
-    persist();$("es").classList.remove("open");render();openSess(curI);
+    persist();closeS($("es"));render();openSess(curI);
   });
   $("acBtn").addEventListener("click",function(){
     closeMenu();
     $("ac_u").value=PROF&&PROF.username?PROF.username:"";$("ac_p").value="";$("ac_c").value="";
     $("ac_err").textContent="";$("ac").classList.add("open");
   });
-  $("ac_cancel").addEventListener("click",function(){$("ac").classList.remove("open")});
-  $("ac").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+  $("ac_cancel").addEventListener("click",function(){closeS($("ac"))});
+  $("ac").addEventListener("click",function(e){if(e.target===this)closeS(this)});
   $("ac_save").addEventListener("click",function(){
     var nu=$("ac_u").value.trim().toLowerCase(),np=$("ac_p").value,cp=$("ac_c").value,old=PROF&&PROF.username?PROF.username:"";
     var cu=nu!==""&&nu!==old,cpw=np!=="";
@@ -718,10 +761,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     var b=$("ac_save");b.disabled=true;$("ac_err").textContent="";
     api({action:"account",t:TOKEN,current:cp,username:cu?nu:"",password:cpw?np:""}).then(function(j){
       if(PROF&&j.username)PROF.username=j.username;
-      $("ac").classList.remove("open");
+      closeS($("ac"));
     }).catch(function(e){
       $("ac_err").textContent=e.status?e.message:"Tidak bisa terhubung. Coba lagi.";
     }).then(function(){b.disabled=false});
+  });
+  function closeS(el){
+    if(!el.classList.contains("open")||el.classList.contains("closing"))return;
+    el.classList.add("closing");
+    setTimeout(function(){el.classList.remove("open","closing")},200);
+  }
+  function renderQuote(){
+    var q=S.q||{t:"",a:""};
+    $("qT").textContent=q.t;
+    $("qA").textContent=q.a?"\u2014 "+q.a:"";$("qA").hidden=!q.a;
+  }
+  $("qEdit").addEventListener("click",function(){
+    var q=S.q||{t:"",a:""};
+    $("q_t").value=q.t;$("q_a").value=q.a;$("q_err").textContent="";$("qs").classList.add("open");
+  });
+  $("q_cancel").addEventListener("click",function(){closeS($("qs"))});
+  $("qs").addEventListener("click",function(e){if(e.target===this)closeS(this)});
+  $("q_save").addEventListener("click",function(){
+    var t=$("q_t").value.trim(),a=$("q_a").value.trim();
+    if(!t){$("q_err").textContent="Tulisan quote tidak boleh kosong.";return}
+    S.q={t:t.slice(0,240),a:a.slice(0,40)};persist();renderQuote();closeS($("qs"));
   });
   function showAuth(w){
     $("vLogin").hidden=w!=="login";$("vSign").hidden=w!=="sign";
@@ -751,7 +815,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   $("toSign").addEventListener("click",function(){showAuth("sign")});
   $("toLogin").addEventListener("click",function(){showAuth("login")});
   $("lgGo").addEventListener("click",function(){
-    $("lg").classList.remove("open");
+    closeS($("lg"));
     var t=TOKEN,d=JSON.parse(JSON.stringify(S));
     clearTimeout(timer);dirty=false;toAuth();
     if(t)api({action:"save",t:t,data:d}).catch(function(){}).then(function(){return api({action:"logout",t:t})}).catch(function(){});
